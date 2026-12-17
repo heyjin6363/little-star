@@ -474,8 +474,8 @@ body::before {
   width: 100%; height: auto; flex: 1; min-height: 0; max-height: clamp(110px, 24vh, 220px);
   padding: 8%; border-radius: 20px; border: 4px solid var(--peri-dark);
 }
-.act-card.c1, .act-card.c2, .act-card.c3, .act-card.c4, .act-card.c5 { background: var(--peri); }
-/* 태블릿·PC: 카드 5장을 3장 + 2장, 두 줄로 (가운데 맞춤) */
+.act-card.c1, .act-card.c2, .act-card.c3, .act-card.c4, .act-card.c5, .act-card.c6 { background: var(--peri); }
+/* 태블릿·PC: 카드 6장을 3장씩 두 줄로 (가운데 맞춤) */
 .menu-grid { display: flex; flex-wrap: wrap; justify-content: center; }
 .menu-grid .act-card { flex: 0 1 calc((100% - 2 * clamp(14px, 3vw, 28px)) / 3); min-width: 0; }
 .act-card { font-size: clamp(20px, 2.8vw, 30px); min-height: clamp(130px, 27vh, 280px); }
@@ -485,6 +485,7 @@ body::before {
 .act-card.c3 svg { background: #78b0ee; }
 .act-card.c4 svg { background: #f4b45f; }
 .act-card.c5 svg { background: #f3a0c4; }
+.act-card.c6 svg { background: #8fcf9f; }
 
 /* 스티커를 모두 모았을 때: 축하 영상 */
 .celebrate-body { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.5vh, 22px); margin-top: clamp(8px, 2vh, 18px); }
@@ -518,19 +519,28 @@ body::before {
 /* 글자 만들기 */
 .make-body {
   width: 100%; max-width: 980px; margin-top: clamp(8px, 2vh, 18px); padding-bottom: 16px;
-  display: grid; gap: clamp(10px, 2vh, 18px); grid-template-columns: 1fr; grid-template-areas: "c" "v" "r";
+  display: grid; gap: clamp(10px, 2vh, 18px); grid-template-columns: minmax(0, 1fr); grid-template-areas: "c" "v" "r";
 }
 .mk-box { border-radius: 24px; padding: 8px clamp(10px, 2vw, 16px) clamp(10px, 2vw, 16px); border: 4px solid var(--peri-dark); background: var(--peri); box-shadow: 0 5px 0 var(--peri-dark); }
-.mk-box.cons { grid-area: c; } .mk-box.vow { grid-area: v; }
+.mk-box.cons { grid-area: c; } .mk-box.vow { grid-area: v; } .mk-box.jong { grid-area: j; }
+.make-body.three { grid-template-areas: "c" "v" "j" "r"; }
+.mk-head small { font-size: .7em; opacity: .9; }
+/* 글자 만들기 2: 상자가 하나 더 있어서 조금 작게 */
+.make-body.three { gap: clamp(8px, 1.6vh, 14px); }
+.make-body.three .mk-head { margin-bottom: 4px; }
+.make-body.three .mk-tile { height: clamp(40px, 5.6vh, 62px); font-size: clamp(22px, 3.8vh, 38px); line-height: 1; padding: 0; }
+.make-body.three .mk-result { min-height: clamp(92px, 13vh, 150px); }
+.make-body.three .mk-syl { font-size: clamp(60px, 10vh, 110px); }
+#mk2-jong { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .mk-head { font-size: 20px; font-weight: 900; color: #fff; text-shadow: var(--outline); margin: 0 4px 6px; }
 .mk-grid { display: grid; gap: clamp(6px, 1.2vw, 10px); }
-#mk-cons { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-#mk-vow  { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+#mk-cons, #mk2-cons { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#mk-vow, #mk2-vow { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 .mk-tile {
   height: clamp(48px, 8vh, 76px); border-radius: 16px; font-size: clamp(28px, 4.4vw, 42px); font-weight: 900;
   background: var(--cream); border: var(--line); box-shadow: 0 4px 0 var(--cocoa); transition: transform .1s;
 }
-.mk-tile.cons { color: #2f7fd0; } .mk-tile.vow { color: #e0553f; }
+.mk-tile.cons { color: #2f7fd0; } .mk-tile.vow { color: #e0553f; } .mk-tile.jong { color: #2f9e6c; }
 .mk-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
 .mk-tile.on { background: #fff3a8; transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa), inset 0 0 0 4px #ffcf5a; }
 .mk-out { grid-area: r; display: flex; gap: clamp(10px, 2vw, 16px); align-items: stretch; }
@@ -544,11 +554,11 @@ body::before {
   border: var(--line); box-shadow: 0 6px 0 var(--cocoa); color: var(--cocoa);
 }
 .mk-eq { display: flex; align-items: center; gap: 10px; font-size: clamp(30px, 5vw, 46px); font-weight: 900; }
-.mk-eq i { font-style: normal; } .mk-eq i.c { color: #2f7fd0; } .mk-eq i.v { color: #e0553f; }
+.mk-eq i { font-style: normal; } .mk-eq i.c { color: #2f7fd0; } .mk-eq i.v { color: #e0553f; } .mk-eq i.j { color: #2f9e6c; }
 .mk-eq span { opacity: .55; }
-#mk-syl { font-size: clamp(76px, 14vh, 130px); line-height: 1; color: #c9b3a8; }
-#mk-syl.ready { color: var(--cocoa); }
-#mk-syl.pop { animation: mkPop .45s ease-out; }
+.mk-syl { font-size: clamp(76px, 14vh, 130px); line-height: 1; color: #c9b3a8; }
+.mk-syl.ready { color: var(--cocoa); }
+.mk-syl.pop { animation: mkPop .45s ease-out; }
 @keyframes mkPop { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .act-card .label {
   position: relative; margin-top: -26px; padding: 6px 22px; border-radius: 18px;
@@ -598,23 +608,38 @@ body::before {
 .set-row input[type=range] { accent-color: var(--peri-dark); }
 .notice { background: #fff4f6; border-color: #f08aa0; }
 
-/* 좁은 화면(휴대폰 세로): 활동 버튼을 가로 줄로 바꿔 세 개가 한 화면에 들어오게 */
+/* 넓지만 키가 크지 않은 화면(태블릿 가로·노트북): 글자 만들기의 결과 상자를 오른쪽으로 */
+@media (min-width: 700px) and (max-height: 820px) and (min-height: 521px) {
+  .make-body { grid-template-columns: minmax(0, 1fr) minmax(210px, 28%); grid-template-areas: "c r" "v r"; }
+  .make-body.three { grid-template-areas: "c r" "v r" "j r"; }
+  .mk-out { flex-direction: column; }
+  .mk-result, .make-body.three .mk-result { flex-direction: column; gap: 6px; min-height: 0; }
+  .mk-reset { flex-direction: row; min-width: 0; min-height: 60px; }
+  .mk-eq { font-size: 30px; gap: 6px; }
+}
+/* 좁은 화면(휴대폰 세로): 활동 카드 6개를 두 장씩 세 줄로, 한 화면에 */
 @media (max-width: 600px) {
-  .menu-grid { flex-direction: column; flex-wrap: nowrap; }
-  .menu-grid .act-card { flex: none; width: 100%; }
-  .act-card { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 84px; padding: 6px 12px; font-size: 23px; }
-  .act-card svg { width: 66px; height: 66px; flex: none; padding: 5px; border-radius: 14px; }
+  .menu-grid { flex-direction: row; flex-wrap: wrap; gap: 12px; }
+  .menu-grid .act-card { flex: 0 0 calc(50% - 6px); width: auto; }
+  .act-card { flex-direction: column; justify-content: center; gap: 0; min-height: 0; height: clamp(112px, 19vh, 170px); padding: 8px 8px 10px; font-size: 19px; }
+  .act-card svg { width: auto; height: auto; flex: 1; min-height: 0; max-height: 96px; aspect-ratio: 1; padding: 5px; border-radius: 14px; }
   .group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .group-card { min-height: 104px; }
   .group-card .g-name { font-size: 34px; }
   .group-card .g-count { font-size: 17px; }
-  #mk-cons { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  #mk-vow  { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #mk-cons, #mk2-cons { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  #mk-vow, #mk2-vow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .mk-tile { height: 46px; font-size: 26px; border-radius: 12px; }
   .mk-head { font-size: 17px; margin-bottom: 4px; }
   .mk-result { min-height: 100px; }
-  #mk-syl { font-size: 72px; }
-  .act-card .label { margin-top: 0; flex: 1; text-align: center; padding: 8px 10px; }
+  .mk-syl { font-size: 72px; }
+  /* 글자 만들기 2: 식(? + ? + ?)과 글자를 위아래로 */
+  .make-body.three .mk-tile { height: 38px; font-size: 22px; }
+  .make-body.three .mk-result { flex-direction: column; gap: 0; min-height: 0; padding: 6px; }
+  .make-body.three .mk-eq { font-size: 22px; gap: 6px; }
+  .make-body.three .mk-syl { font-size: 54px; }
+  .make-body.three .mk-reset { min-width: 84px; }
+  .act-card .label { margin-top: -10px; flex: none; text-align: center; padding: 4px 10px; white-space: nowrap; }
   .topbar { gap: 8px; }
   .icon-btn, .sticker-btn { width: 60px; height: 60px; }
   .icon-btn svg { width: 34px; height: 34px; }
@@ -644,14 +669,19 @@ body::before {
   .tool-row { gap: 8px; flex-wrap: nowrap; }
   .tool-row .big-btn { font-size: 20px; min-height: 64px; padding: 0 .7em; }
 }
-/* 키가 작은 휴대폰 세로 화면: 메뉴 카드 3개가 한 화면에 */
+/* 키가 작은 휴대폰 세로 화면: 메뉴 카드 6개가 한 화면에 */
 @media (max-width: 600px) and (max-height: 700px) {
-  .act-card { min-height: 72px; padding: 4px 12px; font-size: 21px; }
-  .act-card svg { width: 56px; height: 56px; }
+  .act-card { height: clamp(96px, 16vh, 130px); padding: 6px 6px 8px; font-size: 18px; }
+  .make-body { padding-bottom: 0; gap: 10px; }
   .menu-grid { margin-top: 10px; gap: 10px; }
+  .menu-grid .act-card { flex-basis: calc(50% - 5px); }
+  .make-body.three { gap: 8px; }
+  .make-body.three .mk-box { padding: 4px 8px 8px; }
+  .make-body.three .mk-head { font-size: 15px; margin-bottom: 2px; }
+  .make-body.three .mk-tile { height: 34px; }
   .mk-tile { height: 42px; }
   .mk-result { min-height: 88px; }
-  #mk-syl { font-size: 62px; }
+  .mk-syl { font-size: 62px; }
 }
 /* 가로로 짧은 화면(휴대폰 가로): 위아래 공간을 아껴 스크롤 없이 */
 @media (max-height: 520px) {
@@ -666,7 +696,7 @@ body::before {
   .topbar-title { font-size: 26px; }
   .guide .cat-slot { width: 56px; }
   .bubble { font-size: 18px; padding: 8px 14px; }
-  /* 메뉴: 카드 5개를 한 줄로 */
+  /* 메뉴: 카드 6개를 한 줄로 */
   .menu-grid { flex-direction: row; flex-wrap: nowrap; margin-top: 10px; gap: 10px; }
   .menu-grid .act-card { flex: 1 1 0; width: auto; }
   .act-card { flex-direction: column; min-height: 0; height: min(52vh, 190px); padding: 6px 6px 10px; gap: 0; font-size: 17px; }
@@ -683,8 +713,18 @@ body::before {
   .group-card .g-count { font-size: 15px; }
   /* 글자 만들기: 왼쪽에 고르는 상자, 오른쪽에 만든 글자 */
   .make-body { grid-template-columns: 1fr minmax(150px, 30%); grid-template-areas: "c r" "v r"; gap: 8px 12px; margin-top: 4px; }
-  #mk-cons { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  #mk-vow  { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  #mk-cons, #mk2-cons { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  #mk-vow, #mk2-vow { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .make-body.three { grid-template-areas: "c r" "v r" "j r"; gap: 6px 12px; }
+  .make-body.three .mk-tile { height: 32px; font-size: 21px; }
+  /* 상자 이름(자음·모음·받침)을 세로로 세워 위아래 공간을 아껴요 */
+  .make-body.three .mk-box { display: flex; align-items: center; gap: 6px; padding: 5px 8px 7px 4px; }
+  .make-body.three .mk-head { writing-mode: vertical-rl; margin: 0; font-size: 14px; letter-spacing: 2px; }
+  .make-body.three .mk-head small { display: none; }
+  .make-body.three .mk-grid { flex: 1; min-width: 0; }
+  .make-body.three .mk-result { padding: 4px; }
+  .make-body.three .mk-eq { font-size: 22px; gap: 5px; }
+  .make-body.three .mk-syl { font-size: 60px; }
   .mk-box { padding: 4px 8px 8px; }
   .mk-head { font-size: 15px; margin-bottom: 2px; }
   .mk-tile { height: 40px; font-size: 24px; border-radius: 10px; }
@@ -693,7 +733,7 @@ body::before {
   .mk-reset { flex-direction: row; min-width: 0; min-height: 48px; font-size: 18px; padding: 4px 10px; }
   .mk-reset svg { width: 24px; height: 24px; }
   .mk-eq { font-size: 26px; }
-  #mk-syl { font-size: 70px; }
+  .mk-syl { font-size: 70px; }
   .star-count { height: 50px; margin-left: 16px; }
   .star-count svg { width: 58px; height: 58px; padding: 8px; }
   .topbar-title { font-size: 22px; padding: 2px 16px; }
@@ -788,6 +828,20 @@ body::before {
         <text x="50" y="89" font-size="26" font-weight="900" text-anchor="middle" fill="#5b3a36">가</text>
       </svg>
       <span class="label">글자 만들기</span>
+    </button>
+    <button class="act-card c6" data-go="make2">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <rect x="4" y="10" width="28" height="28" rx="7" fill="#fff"/>
+        <text x="18" y="32" font-size="21" font-weight="900" text-anchor="middle" fill="#2f7fd0">ㄱ</text>
+        <rect x="36" y="10" width="28" height="28" rx="7" fill="#fff"/>
+        <text x="50" y="32" font-size="21" font-weight="900" text-anchor="middle" fill="#e0553f">ㅏ</text>
+        <rect x="68" y="10" width="28" height="28" rx="7" fill="#fff"/>
+        <text x="82" y="32" font-size="21" font-weight="900" text-anchor="middle" fill="#2f9e6c">ㅁ</text>
+        <path d="M18 42 L42 62 M50 42 V58 M82 42 L58 62" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <rect x="30" y="60" width="40" height="36" rx="9" fill="#fff"/>
+        <text x="50" y="88" font-size="27" font-weight="900" text-anchor="middle" fill="#5b3a36">감</text>
+      </svg>
+      <span class="label">글자 만들기 2</span>
     </button>
     <button class="act-card c2" data-go="letter">
       <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -922,9 +976,42 @@ body::before {
     <div class="mk-out">
       <button class="mk-result" id="mk-result" aria-label="만든 글자 다시 듣기">
         <span class="mk-eq"><i class="c" id="mk-c">?</i><span>+</span><i class="v" id="mk-v">?</i><span>=</span></span>
-        <b id="mk-syl">?</b>
+        <b class="mk-syl" id="mk-syl">?</b>
       </button>
       <button class="big-btn white mk-reset" id="mk-reset" aria-label="다시 고르기 (처음으로)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 a8 8 0 1 1 -2.5 -5.8 M20 4 v5 h-5" stroke="#5b3a36" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>다시</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 글자 만들기 2: 자음 + 모음 + 받침 → 받침 있는 글자와 소리 -->
+<section class="screen" id="screen-make2" aria-label="글자 만들기 2">
+  <div class="topbar">
+    <button class="icon-btn back-btn" aria-label="뒤로"></button>
+    <div class="topbar-title">글자 만들기 2</div>
+  </div>
+  <div class="guide"><div class="cat-slot idle" role="button" aria-label="얼룩냥"></div><div class="bubble" aria-live="polite"></div></div>
+  <div class="make-body three">
+    <div class="mk-box cons">
+      <div class="mk-head">자음</div>
+      <div class="mk-grid" id="mk2-cons"></div>
+    </div>
+    <div class="mk-box vow">
+      <div class="mk-head">모음</div>
+      <div class="mk-grid" id="mk2-vow"></div>
+    </div>
+    <div class="mk-box jong">
+      <div class="mk-head">받침 <small>(한 번 더 누르면 빠져요)</small></div>
+      <div class="mk-grid" id="mk2-jong"></div>
+    </div>
+    <div class="mk-out">
+      <button class="mk-result" id="mk2-result" aria-label="만든 글자 다시 듣기">
+        <span class="mk-eq"><i class="c" id="mk2-c">?</i><span>+</span><i class="v" id="mk2-v">?</i><span>+</span><i class="j" id="mk2-j">?</i><span>=</span></span>
+        <b class="mk-syl" id="mk2-syl">?</b>
+      </button>
+      <button class="big-btn white mk-reset" id="mk2-reset" aria-label="다시 고르기 (처음으로)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 a8 8 0 1 1 -2.5 -5.8 M20 4 v5 h-5" stroke="#5b3a36" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>다시</span>
       </button>
@@ -1176,6 +1263,8 @@ const CONFIG = {
     syllableWatch: '파란 자음을 먼저 쓰고, 빨간 모음을 나중에 써. 잘 봐!',
     // 글자 만들기
     make:          '자음 하나, 모음 하나를 골라 봐! 글자가 만들어져.',
+    // 글자 만들기 2 (받침까지)
+    make2:         '자음, 모음, 받침을 하나씩 골라 봐!',
   },
 
   // 획순 익히기 규칙
@@ -1664,6 +1753,7 @@ const SCREENS = {
   stroke2:  { enter() { renderSylGroups(); say(CONFIG.lines.stroke2 + ' ' + CONFIG.lines.syllableGroups); } },
   sylboard: { enter() { renderSylBoard(); say(CONFIG.lines.strokeBoard); } },
   make:     { enter() { renderMaker(); say(CONFIG.lines.make); } },
+  make2:    { enter() { Maker2.render(); say(CONFIG.lines.make2); } },
   celebrate:{ enter() { Celebrate.enter(); }, leave() { Celebrate.leave(); } },
   write:    { enter() { Writer.start(Writer.letter); }, leave() { Writer.stop(); } },
   strokecheck: { enter() { Voice.stop(); renderStrokeCheck(); } },
@@ -2508,56 +2598,77 @@ function renderSylBoard() {
 }
 
 /* ---------- 글자 만들기: 자음 하나 + 모음 하나를 고르면 글자가 만들어지고 소리가 나요 ---------- */
-const Maker = { c: null, v: null, built: false };
-function renderMaker() {
-  if (!Maker.built) {
-    [['mk-cons', CONSONANTS, 'c'], ['mk-vow', VOWELS, 'v']].forEach(([id, list, kind]) => {
-      const grid = document.getElementById(id);
-      for (const ch of list) {
-        const b = document.createElement('button');
-        b.className = 'mk-tile ' + (kind === 'c' ? 'cons' : 'vow');
-        b.textContent = ch; b.dataset.ch = ch;
-        b.setAttribute('aria-label', JAMO_NAMES[ch]); b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', () => makerPick(kind, ch));
-        grid.appendChild(b);
-      }
-    });
-    document.getElementById('mk-result').addEventListener('click', () => {
-      Sfx.tap();
-      if (Maker.c && Maker.v) makerSay(); else say(CONFIG.lines.make);
-    });
-    // 다시 고르기: 고른 자음·모음을 모두 지우고 처음 상태로
-    document.getElementById('mk-reset').addEventListener('click', () => {
-      Sfx.tap();
-      Maker.c = null; Maker.v = null;
-      makerShow(false);
-      say(CONFIG.lines.make);
-    });
-    Maker.built = true;
+// 글자 만들기 2의 받침: 1학년에서 배우는 대표 받침 7개
+const MAKER_JONG = 'ㄱㄴㄷㄹㅁㅂㅇ';
+// 두 활동이 같이 쓰는 틀. id: 화면 안 요소 이름 앞부분, jong: 받침 상자가 있는지
+function createMaker(id, line, jong) {
+  const M = { c: null, v: null, j: null, built: false };
+  const $ = s => document.getElementById(id + '-' + s);
+  const KINDS = [['c', 'cons', CONSONANTS], ['v', 'vow', VOWELS]];
+  if (jong) KINDS.push(['j', 'jong', MAKER_JONG]);
+  const ready = () => !!(M.c && M.v);
+  const syllable = () => makeSyllable(M.c, M.v, M.j || '');
+  function speak() { say(syllable() + '!', 'happy'); }
+  function show(pop) {
+    for (const [kind, cls] of KINDS) {
+      $(cls).querySelectorAll('.mk-tile').forEach(b => {
+        const on = b.dataset.ch === M[kind];
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      $(kind).textContent = M[kind] || '?';
+    }
+    const syl = $('syl');
+    syl.textContent = ready() ? syllable() : '?';
+    syl.classList.toggle('ready', ready());
+    if (pop) { syl.classList.remove('pop'); void syl.offsetWidth; syl.classList.add('pop'); }
+    $('reset').disabled = !(M.c || M.v || M.j);   // 고른 게 없으면 흐리게
   }
-  makerShow(false);
+  function pick(kind, ch) {
+    Sfx.tap();
+    // 받침은 한 번 더 누르면 빠져요 (받침 없는 글자로 돌아가기)
+    if (kind === 'j' && M.j === ch) {
+      M.j = null; show(ready());
+      if (ready()) speak(); else say('받침을 뺐어!');
+      return;
+    }
+    M[kind] = ch;
+    show(ready());
+    if (ready()) speak();
+    else say((kind === 'j' ? '받침 ' : '') + JAMO_NAMES[ch] + '!');   // 아직 글자가 안 되면 그 이름을 읽어 줘요
+  }
+  M.render = function () {
+    if (!M.built) {
+      for (const [kind, cls, list] of KINDS) {
+        const grid = $(cls);
+        for (const ch of list) {
+          const b = document.createElement('button');
+          b.className = 'mk-tile ' + cls;
+          b.textContent = ch; b.dataset.ch = ch;
+          b.setAttribute('aria-label', (kind === 'j' ? '받침 ' : '') + JAMO_NAMES[ch]); b.setAttribute('aria-pressed', 'false');
+          b.addEventListener('click', () => pick(kind, ch));
+          grid.appendChild(b);
+        }
+      }
+      $('result').addEventListener('click', () => {
+        Sfx.tap();
+        if (ready()) speak(); else say(CONFIG.lines[line]);
+      });
+      // 다시 고르기: 고른 것을 모두 지우고 처음 상태로
+      $('reset').addEventListener('click', () => {
+        Sfx.tap();
+        M.c = M.v = M.j = null;
+        show(false);
+        say(CONFIG.lines[line]);
+      });
+      M.built = true;
+    }
+    show(false);
+  };
+  return M;
 }
-function makerPick(kind, ch) {
-  Sfx.tap();
-  Maker[kind] = ch;
-  makerShow(Maker.c && Maker.v);
-  if (Maker.c && Maker.v) makerSay();
-  else say(JAMO_NAMES[ch] + '!');       // 하나만 골랐을 때는 그 이름을 읽어 줘요
-}
-function makerSay() { say(makeSyllable(Maker.c, Maker.v) + '!', 'happy'); }
-function makerShow(pop) {
-  document.querySelectorAll('.mk-tile').forEach(b => {
-    const on = b.dataset.ch === (b.classList.contains('cons') ? Maker.c : Maker.v);
-    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-  document.getElementById('mk-c').textContent = Maker.c || '?';
-  document.getElementById('mk-v').textContent = Maker.v || '?';
-  const syl = document.getElementById('mk-syl');
-  syl.textContent = (Maker.c && Maker.v) ? makeSyllable(Maker.c, Maker.v) : '?';
-  syl.classList.toggle('ready', !!(Maker.c && Maker.v));
-  if (pop) { syl.classList.remove('pop'); void syl.offsetWidth; syl.classList.add('pop'); }
-  document.getElementById('mk-reset').disabled = !(Maker.c || Maker.v);   // 고른 게 없으면 흐리게
-}
+const Maker  = createMaker('mk', 'make', false);
+const Maker2 = createMaker('mk2', 'make2', true);
+function renderMaker() { Maker.render(); }
 
 /* 글자판 */
 function renderJamoBoard() {
