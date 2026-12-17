@@ -900,7 +900,8 @@ const CONFIG = {
     '시옷': '시옫', '지읒': '지읃', '치읓': '치읃', '키읔': '키윽',
     '티읕': '티읃', '피읖': '피읍', '히읗': '히읃',
   },
-  audioFiles: true,        // audio 폴더의 소리 파일(AI 음성 등)을 쓸지 (false면 늘 기계 목소리)
+  lockStages: false,       // true면 앞 단계를 통과해야 다음 단계가 열려요 (false면 모든 단계를 바로 고를 수 있어요)
+  audioFiles: true,       // audio 폴더의 소리 파일(AI 음성 등)을 쓸지 (false면 늘 기계 목소리)
   audioFolder: 'audio',
   longPressMs: 1500,       // 설정 버튼을 몇 밀리초 눌러야 열리는지 (1500 = 1.5초)
 
@@ -1974,10 +1975,11 @@ const Quiz = {
       d[m.unlockKey] = Math.max(d[m.unlockKey], Math.min(this.level + 1, total));
     }
     Store.save();
+    const allPassed = m.levels().every((_, i) => (d[m.bestKey][i + 1] || 0) >= rules.passScore);
     this.lastResult = {
       mode: this.mode, level: this.level, score: this.score, total: this.list.length, pass,
-      newlyOpened: d[m.unlockKey] > before,
-      allClear: pass && this.level === total,
+      newlyOpened: CONFIG.lockStages && d[m.unlockKey] > before,
+      allClear: pass && (CONFIG.lockStages ? this.level === total : allPassed),
       hasNext: pass && this.level < total,
     };
     go('result', 'replace');
@@ -1992,12 +1994,15 @@ function renderLevelMap(mode) {
   const map = document.getElementById(m.mapId);
   const d = Store.data;
   map.innerHTML = '';
+  const isPassed = n => (d[m.bestKey][n] || 0) >= m.rules().passScore;
+  // 반짝이는 '다음' 표시: 잠금이 있으면 막 열린 단계, 없으면 아직 통과 못 한 첫 단계
+  const nextN = CONFIG.lockStages ? d[m.unlockKey] : m.levels().findIndex((_, i) => !isPassed(i + 1)) + 1;
   m.levels().forEach((st, i) => {
     const n = i + 1;
-    const locked = n > d[m.unlockKey];
-    const passed = (d[m.bestKey][n] || 0) >= m.rules().passScore;
+    const locked = CONFIG.lockStages && n > d[m.unlockKey];
+    const passed = isPassed(n);
     const b = document.createElement('button');
-    b.className = 'stage-node' + (locked ? ' locked' : '') + (!locked && !passed && n === d[m.unlockKey] ? ' next' : '');
+    b.className = 'stage-node' + (locked ? ' locked' : '') + (!locked && !passed && n === nextN ? ' next' : '');
     b.style.background = STAGE_COLORS[(mode === 'letter' ? i * 3 + 3 : i) % STAGE_COLORS.length];
     b.setAttribute('aria-label', n + '단계' + (locked ? ' (잠김)' : '') + ': ' + st.name);
     b.innerHTML = locked
