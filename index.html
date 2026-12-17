@@ -241,6 +241,7 @@ button:focus-visible { outline: 5px solid var(--blue); outline-offset: 4px; }
 .word-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .word-card:active { transform: translateY(4px) scale(.98); }
 .word-cards.letters .word-card { font-size: clamp(64px, 13vw, 120px); }
+.word-cards.letters.two .word-card { font-size: clamp(44px, 8vw, 96px); white-space: nowrap; }
 /* 맞힌 뒤 글자가 어떻게 합쳐졌는지 보여 주기 (ㄱ + ㅏ + ㅁ) */
 .word-card .parts { font-size: .42em; letter-spacing: .02em; white-space: nowrap; animation: pop .4s ease; }
 .word-card .parts b { font-weight: 900; }
@@ -621,6 +622,7 @@ body::before {
   .word-cards.letters .word-card { min-height: 130px; font-size: 64px; padding: 6px 2px; }
   .word-cards.letters .word-card .parts { font-size: .33em; letter-spacing: 0; }
   .word-cards.letters .word-card .parts i { margin: 0 .05em; }
+  .word-cards.letters.two .word-card { font-size: 38px; }
   .stage-node .label { display: none; }
   .sticker-board { grid-template-columns: repeat(4, 1fr); }
   .jamo-grid { grid-template-columns: repeat(5, 1fr); gap: 10px; }
@@ -686,6 +688,7 @@ body::before {
   .word-cards { grid-template-columns: repeat(3, 1fr); }
   .word-card { min-height: 0; height: min(28vh, 110px); font-size: 40px; }
   .word-cards.letters .word-card { min-height: 0; font-size: 52px; }
+  .word-cards.letters.two .word-card { font-size: 40px; }
   /* 결과: 점수와 별을 한 줄에 */
   .result-box { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px 24px; margin-top: 6px; }
   .result-score { font-size: 56px; }
@@ -1128,7 +1131,7 @@ const CONFIG = {
     strokeDone:    '잘 썼어! 별을 받았어!',
     // 획순 익히기 2 (가~히 글자 쓰기)
     stroke2:       '획순 익히기 2! 자음과 모음을 합쳐서 글자를 써 보자.',
-    syllableGroups:'어떤 줄을 써 볼까? 하나를 눌러 봐!',
+    syllableGroups:'어떤 모음을 써 볼까? 하나를 눌러 봐!',
     syllableWatch: '파란 자음을 먼저 쓰고, 빨간 모음을 나중에 써. 잘 봐!',
     // 글자 만들기
     make:          '자음 하나, 모음 하나를 골라 봐! 글자가 만들어져.',
@@ -1167,8 +1170,14 @@ const LETTER = {
   batchimVowels: 'ㅏㅓㅗㅜㅡㅣ',
   levels: [
     { name: '받침 없는 글자', batchim: false },
-    { name: '받침 있는 글자', batchim: true },
+    { name: '받침 없는 두 글자 낱말', batchim: false, words: true },
   ],
+  // 2단계 낱말: 받침 없는 두 글자 일상 낱말 (기본 모음 ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ만 들어간 것)
+  // 보기 카드는 정답에서 글자 하나의 자음이나 모음만 바꿔 만들어요 (예: 나무 → 나모, 다무)
+  words2: ['나무', '오리', '사자', '모자', '우유', '바다', '나비', '하마', '기차', '두부',
+           '포도', '오이', '가지', '거미', '치마', '머리', '피자', '아기', '여우', '구두',
+           '고추', '비누', '시소', '버스', '야구', '타조', '호수', '자두', '모기', '바지',
+           '이마', '지도', '우주', '기타'],
   // 문제나 보기에 나오지 않게 할 글자
   avoid: [],
 };
@@ -1233,6 +1242,8 @@ const JAMO_NAMES = {
 
 /* ---------------------------------------------------------
    낱말 찾기 낱말 목록 (단계마다 15개 이상)
+   - 유아와 초등 1학년이 집·유치원·학교에서 자주 쓰는 일상 낱말로 골라요.
+     (오소리, 가오리처럼 낯선 낱말은 넣지 않아요)
    - 낱말을 더하거나 빼려면 따옴표와 쉼표를 맞춰서 고쳐 주세요.
    - 받침은 대표 받침(ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅇ)만 써요.
    --------------------------------------------------------- */
@@ -1242,11 +1253,11 @@ const STAGES = [
   { name: '받침 없는 두 글자',
     words: ['나무', '오리', '사자', '모자', '우유', '바다', '나비', '하마', '기차', '두부', '포도', '오이', '배추', '가지', '거미', '다리', '치마', '고래', '머리', '피자'] },
   { name: '받침 없는 세 글자',
-    words: ['바나나', '너구리', '고구마', '도토리', '토마토', '개구리', '카메라', '오소리', '아버지', '어머니', '피아노', '라디오', '기러기', '다리미', '무지개', '소나기', '가오리', '고사리'] },
+    words: ['바나나', '너구리', '고구마', '도토리', '토마토', '개구리', '카메라', '코끼리', '아버지', '어머니', '피아노', '지우개', '개나리', '바구니', '무지개', '소나기', '주머니', '소시지'] },
   { name: '받침 있는 한 글자',
     words: ['곰', '밥', '문', '달', '별', '산', '강', '공', '말', '물', '불', '손', '발', '눈', '감', '콩', '집', '귤', '컵', '책'] },
   { name: '한 글자에만 받침',
-    words: ['가방', '수박', '사탕', '바람', '기린', '거북', '우산', '호박', '바늘', '하늘', '구름', '자석', '나팔', '도장', '치약', '지갑', '보물', '시장', '사람'] },
+    words: ['가방', '수박', '사탕', '바람', '기린', '거북', '우산', '호박', '바늘', '하늘', '구름', '가족', '라면', '수건', '치약', '지갑', '과일', '시장', '사람'] },
   { name: '두 글자 모두 받침',
     words: ['연필', '공책', '안경', '풍선', '단풍', '운동', '신발', '양말', '장갑', '김밥', '선물', '동물', '공룡', '달걀', '강물', '눈물', '인형', '병원'] },
   { name: '받침 있는 세 글자',
@@ -1440,6 +1451,7 @@ function soundList() {
   for (const name of Object.values(JAMO_NAMES)) add('자모', name, name);
   // 낱말
   STAGES.forEach(st => st.words.forEach(w => add('낱말', w, w)));
+  LETTER.words2.forEach(w => add('낱말', w, w));    // 글자 고르기 2단계 낱말 (낱말 찾기와 겹치면 한 번만)
   return L;
 }
 
@@ -2004,6 +2016,7 @@ function letterAllowed(c, v, j) {
 }
 // 단계의 모든 문제 글자
 function letterPool(level) {
+  if (LETTER.levels[level - 1].words) return LETTER.words2.slice();
   const withB = LETTER.levels[level - 1].batchim;
   const out = [];
   const vowels = withB ? LETTER.batchimVowels : LETTER.vowels;
@@ -2038,6 +2051,19 @@ function oneChange(answer, kind, taken) {
 // 오답 글자: 받침 없는 단계는 '자음만 다른 것' + '모음만 다른 것',
 //            받침 단계는 '받침만 다른 것' + 자음이나 모음만 다른 것
 function letterDistractors(answer, level, n) {
+  if (LETTER.levels[level - 1].words) {
+    // 두 글자 낱말: 첫 글자를 바꾼 것 하나, 둘째 글자를 바꾼 것 하나 (자음이나 모음 하나만 달라요)
+    const taken = [answer];
+    for (let k = 0; taken.length <= n && k < 20; k++) {
+      const pos = k % answer.length, chars = answer.split('');
+      const s = oneChange(chars[pos], pickOne(['c', 'v']), []);
+      if (!s) continue;
+      chars[pos] = s;
+      const w = chars.join('');
+      if (!taken.includes(w)) taken.push(w);
+    }
+    return taken.slice(1, n + 1);
+  }
   const withB = LETTER.levels[level - 1].batchim;
   const kinds = withB ? ['j', pickOne(['c', 'v'])] : shuffle(['c', 'v']);
   while (kinds.length < n) kinds.push(pickOne(withB ? ['c', 'v', 'j'] : ['c', 'v']));
@@ -2070,7 +2096,7 @@ const QUIZ_MODES = {
     mapScreen: 'letter', mapId: 'letter-map', unlockKey: 'letterUnlocked', bestKey: 'letterBest',
     rules:     () => CONFIG.letter,
     levels:    () => LETTER.levels,
-    startLine: () => CONFIG.lines.letterStart,
+    startLine: level => LETTER.levels[level - 1].words ? CONFIG.lines.wordStart : CONFIG.lines.letterStart,
     questions: (level, n) => shuffle(letterPool(level)).slice(0, n),
     options:   (answer, level) => letterDistractors(answer, level, CONFIG.cardCount - 1),
     showParts: true,          // 맞히거나 틀린 뒤 'ㄱ + ㅏ' 를 보여 줘요
@@ -2098,6 +2124,7 @@ const Quiz = {
     const options = shuffle([answer].concat(this.m().options(answer, this.level)));
     const box = document.getElementById('qz-cards');
     box.innerHTML = '';
+    box.classList.toggle('two', this.mode === 'letter' && answer.length > 1);   // 두 글자 낱말은 글씨를 조금 작게
     options.forEach(w => {
       const b = document.createElement('button');
       b.className = 'word-card'; b.textContent = w; b.dataset.word = w;
@@ -2106,7 +2133,7 @@ const Quiz = {
     });
     this.renderProgress();
     this.locked = false;
-    if (this.idx === 0) say(this.m().startLine(), 'talk', () => { if (t === this.token) this.playWord(); });
+    if (this.idx === 0) say(this.m().startLine(this.level), 'talk', () => { if (t === this.token) this.playWord(); });
     else { this.playWord(); }
   },
 
@@ -2129,7 +2156,7 @@ const Quiz = {
     const answer = this.list[this.idx];
     const cards = Array.from(document.querySelectorAll('#qz-cards .word-card'));
     const rightBtn = cards.find(c => c.dataset.word === answer);
-    if (this.m().showParts) rightBtn.innerHTML = partsHTML(answer);   // ㄱ + ㅏ → 가
+    if (this.m().showParts && answer.length === 1) rightBtn.innerHTML = partsHTML(answer);   // ㄱ + ㅏ → 가
     const next = () => setTimeout(() => {
       if (t !== this.token) return;
       this.idx++;
@@ -2382,8 +2409,8 @@ function renderSylGroups() {
     const b = document.createElement('button');
     b.className = 'group-card';
     b.style.background = GROUP_COLORS[i];
-    b.setAttribute('aria-label', g.letters[0] + '부터 ' + g.letters[13] + '까지, ' + done + '개 썼어요');
-    b.innerHTML = '<span class="g-name">' + g.letters[0] + ' ~ ' + g.letters[13] + '</span>' +
+    b.setAttribute('aria-label', g.v + ' 모음, ' + g.letters[0] + '부터 ' + g.letters[13] + '까지, ' + done + '개 썼어요');
+    b.innerHTML = '<span class="g-name"><b class="g-vow">' + g.v + '</b>모음</span>' +
       '<span class="g-count"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star-shape"/></svg>' + done + ' / 14</span>';
     b.addEventListener('click', () => { Sfx.tap(); SylBoard.group = i; go('sylboard'); });
     box.appendChild(b);
@@ -2393,7 +2420,7 @@ function renderSylGroups() {
 function renderSylBoard() {
   updateStars();
   const g = SYL_GROUPS[SylBoard.group];
-  document.getElementById('sylboard-title').textContent = g.letters[0] + ' ~ ' + g.letters[13];
+  document.getElementById('sylboard-title').textContent = g.v + '모음 (' + g.letters[0] + ' ~ ' + g.letters[13] + ')';
   const grid = document.getElementById('syl-grid');
   grid.innerHTML = '';
   for (const ch of g.letters) {
