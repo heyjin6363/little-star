@@ -1277,6 +1277,7 @@ const CONFIG = {
   stroke: {
     starsPerLetter: 1,     // 글자 하나를 다 쓰면 받는 별 수 (복습해도 받아요)
     tolerance: 1,          // 판정 너그러움 (1이 보통, 1.3이면 더 너그럽게, 0.8이면 더 엄격하게)
+    demoSpeed: 1.5,        // 획순 시범 속도 (1이 처음 속도, 1.5면 1.5배 빠르게, 2면 2배 빠르게)
   },
 
   // 낱말 찾기 게임 규칙
@@ -2785,9 +2786,10 @@ const Writer = {
     this.done = 0; this.ink = null; this.state = 'demo';
     document.getElementById('write-tools').hidden = false;
     document.getElementById('write-done').hidden = true;
-    const plan = this.strokes.map(S => 450 + pathLen(S) * 9);
+    const sp = CONFIG.stroke.demoSpeed || 1;                 // 시범 속도 (CONFIG에서 바꿔요)
+    const plan = this.strokes.map(S => (450 + pathLen(S) * 9) / sp);
     let i = 0, startAt = 0;
-    const run = () => { startAt = performance.now() + 500; this.raf = requestAnimationFrame(step); };
+    const run = () => { startAt = performance.now() + 500 / sp; this.raf = requestAnimationFrame(step); };
     const step = now => {
       if (t !== this.token) return;
       if (i >= this.strokes.length) {
@@ -2798,7 +2800,7 @@ const Writer = {
       const p = Math.min(Math.max((now - startAt) / plan[i], 0), 1);
       this.demo = { stroke: i, p };
       this.draw();
-      if (p >= 1) { i++; startAt = now + 300; }
+      if (p >= 1) { i++; startAt = now + 300 / sp; }
       this.raf = requestAnimationFrame(step);
     };
     if (this.syl) {
