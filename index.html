@@ -486,6 +486,16 @@ body::before {
 .act-card.c4 svg { background: #f4b45f; }
 .act-card.c5 svg { background: #f3a0c4; }
 
+/* 스티커를 모두 모았을 때: 축하 영상 */
+.celebrate-body { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.5vh, 22px); margin-top: clamp(8px, 2vh, 18px); }
+#cel-video {
+  width: 100%; max-height: calc(100vh - 330px); min-height: 160px; aspect-ratio: 16 / 9; object-fit: contain;
+  background: #fff; border-radius: 24px; border: var(--line); box-shadow: 0 6px 0 var(--cocoa);
+}
+.cel-open { margin: 18px auto 10px; font-size: clamp(22px, 3vw, 28px); white-space: nowrap; }
+.cel-open svg { width: 30px; height: 30px; }
+.cel-open[hidden] { display: none; }
+
 /* 획순 익히기 2: 줄 고르기 카드 */
 .group-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 3vw, 26px);
@@ -662,6 +672,10 @@ body::before {
   .act-card { flex-direction: column; min-height: 0; height: min(52vh, 190px); padding: 6px 6px 10px; gap: 0; font-size: 17px; }
   .act-card svg { width: 100%; height: auto; flex: 1; max-height: none; padding: 4px; border-radius: 14px; }
   .act-card .label { margin-top: -14px; padding: 3px 8px; white-space: normal; text-align: center; line-height: 1.15; }
+  /* 축하 영상: 화면 높이에 맞추고 버튼은 옆에 */
+  .celebrate-body { flex-direction: row; justify-content: center; margin-top: 4px; }
+  #cel-video { width: auto; height: calc(100vh - 150px); max-height: none; min-height: 0; }
+  .celebrate-body .result-btns { flex-direction: column; }
   /* 획순 익히기 2 줄 고르기: 3개씩 두 줄 */
   .group-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
   .group-card { min-height: 0; height: min(30vh, 110px); gap: 4px; }
@@ -1002,6 +1016,33 @@ body::before {
   <div class="sticker-tray" id="sticker-tray" hidden></div>
   <!-- 스티커판: 같은 글자 칸에 붙여요 -->
   <div class="sticker-board" id="sticker-board"></div>
+  <!-- 14개를 다 붙이면 보이는 축하 영상 버튼 -->
+  <button class="big-btn green cel-open" id="cel-open" hidden aria-label="축하 영상 보기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#fff"/></svg>
+    축하 영상 보기
+  </button>
+</section>
+
+<!-- 스티커 14개를 모두 모았을 때: 축하 영상 (video/celebrate.mp4) -->
+<section class="screen" id="screen-celebrate" aria-label="축하 화면">
+  <div class="topbar">
+    <button class="icon-btn back-btn" aria-label="뒤로"></button>
+    <div class="topbar-title">축하해!</div>
+  </div>
+  <div class="guide"><div class="cat-slot idle" role="button" aria-label="얼룩냥"></div><div class="bubble" aria-live="polite"></div></div>
+  <div class="celebrate-body">
+    <video id="cel-video" src="video/celebrate.mp4" playsinline preload="metadata" aria-label="스티커를 모두 모은 축하 영상"></video>
+    <div class="result-btns">
+      <button class="big-btn white" id="cel-replay" aria-label="영상 다시 보기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 a8 8 0 1 1 -2.5 -5.8 M20 4 v5 h-5" stroke="#3b3b3b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        다시 보기
+      </button>
+      <button class="big-btn green" id="cel-board" aria-label="스티커판으로">
+        스티커판
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 h13 M12 5 l7 7 -7 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
 </section>
 
 <!-- 새 스티커 알림 -->
@@ -1623,6 +1664,7 @@ const SCREENS = {
   stroke2:  { enter() { renderSylGroups(); say(CONFIG.lines.stroke2 + ' ' + CONFIG.lines.syllableGroups); } },
   sylboard: { enter() { renderSylBoard(); say(CONFIG.lines.strokeBoard); } },
   make:     { enter() { renderMaker(); say(CONFIG.lines.make); } },
+  celebrate:{ enter() { Celebrate.enter(); }, leave() { Celebrate.leave(); } },
   write:    { enter() { Writer.start(Writer.letter); }, leave() { Writer.stop(); } },
   strokecheck: { enter() { Voice.stop(); renderStrokeCheck(); } },
   letter:   { enter() { renderLevelMap('letter'); say(CONFIG.lines.letterMap); } },
@@ -1725,6 +1767,7 @@ document.getElementById('ns-go').addEventListener('click', () => {
 function renderStickers() {
   updateStars();
   const d = Store.data;
+  document.getElementById('cel-open').hidden = d.stickers.length < CONFIG.stickerLetters.length;
   // 다음 스티커까지: 별 10칸
   const ns = document.getElementById('next-sticker');
   if (earnedStickerCount() >= CONFIG.stickerLetters.length) ns.innerHTML = '';
@@ -1762,6 +1805,32 @@ function renderStickers() {
     board.appendChild(slot);
   }
 }
+/* 축하 영상: 스티커 14개를 모두 모으면 */
+const Celebrate = {
+  play() {
+    const v = document.getElementById('cel-video');
+    Voice.stop();
+    v.currentTime = 0; v.muted = false;
+    v.volume = Math.max(0, Math.min(1, Store.data.volume));
+    const p = v.play();
+    // 소리 나는 자동 재생이 막힌 기기면 소리 없이라도 틀어요
+    if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
+  },
+  enter() {
+    // 영상에 소리가 있어서 얼룩냥은 말풍선으로만 축하해요
+    const scr = document.getElementById('screen-celebrate');
+    scr.querySelector('.bubble').textContent = CONFIG.lines.stickerAll;
+    scr.dataset.lastLine = CONFIG.lines.stickerAll;
+    const cat = scr.querySelector('.cat-slot'); cat.classList.remove('idle', 'talk'); cat.classList.add('happy');
+    Fireworks.fire(8);
+    this.play();
+  },
+  leave() { const v = document.getElementById('cel-video'); v.pause(); },
+};
+document.getElementById('cel-replay').addEventListener('click', () => { Sfx.tap(); Celebrate.play(); });
+document.getElementById('cel-board').addEventListener('click', () => { Sfx.tap(); history.back(); });
+document.getElementById('cel-open').addEventListener('click', () => { Sfx.tap(); go('celebrate'); });
+
 function stickerGreeting() {
   const d = Store.data;
   if (unplacedStickers().length) say(CONFIG.lines.stickerPlace);
@@ -1848,7 +1917,11 @@ const Stickers = {
     Fireworks.fire(3);
     const all = Store.data.stickers.length >= CONFIG.stickerLetters.length;
     say(all ? CONFIG.lines.stickerAll : CONFIG.lines.stickerPlaced, 'happy');
-    if (all) setTimeout(() => Fireworks.fire(8), 600);
+    if (all) {
+      setTimeout(() => Fireworks.fire(8), 600);
+      // 마지막 스티커를 붙이면 잠시 뒤 축하 영상 화면으로
+      setTimeout(() => { if (current === 'stickers') go('celebrate'); }, 2600);
+    }
   },
   cancel() {
     if (this.drag && this.drag.ghost) this.drag.ghost.remove();
