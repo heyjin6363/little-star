@@ -1431,6 +1431,9 @@ function soundList() {
 
 const Sounds = {
   map: null, missing: new Set(), found: new Set(), el: null, timer: null,
+  real: new Map(),        // mp3가 없고 같은 이름의 wav가 있으면: 'audio/문장/menu.mp3' → 'audio/문장/menu.wav'
+  url(path) { return this.real.get(path) || path; },
+  wavOf(path) { return /\.mp3$/.test(path) ? path.replace(/\.mp3$/, '.wav') : null; },
   norm(s) { return String(s).replace(/\s+/g, ' ').replace(/[\s.!?,~…]+$/, '').trim(); },
   build() {
     this.map = new Map();
@@ -1471,12 +1474,17 @@ const Sounds = {
       a.onended = a.onerror = null;
       if (my !== Voice.seq) return;
       if (ok) { this.found.add(path); onEnd(); }
-      else { this.missing.add(path); onFail(); }
+      else {
+        // mp3가 없으면 같은 이름의 wav를 한 번 더 찾아봐요
+        const wav = this.wavOf(path);
+        if (wav && !this.real.has(path)) { this.real.set(path, wav); this.play(path, my, onEnd, onFail); return; }
+        this.real.delete(path); this.missing.add(path); onFail();
+      }
     };
     a.onended = () => end(true);
     a.onerror = () => end(false);
     a.volume = Math.max(0, Math.min(1, Store.data.volume));
-    a.src = path;
+    a.src = this.url(path);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => end(!a.error && a.currentTime > 0), 15000);   // 끝 신호가 안 올 때 대비
     const p = a.play();
@@ -1499,8 +1507,12 @@ const Sounds = {
       const a = new Audio();
       a.preload = 'metadata';
       a.onloadedmetadata = () => { this.found.add(s.path); this.missing.delete(s.path); a.src = ''; tick(); };
-      a.onerror = () => { this.missing.add(s.path); tick(); };
-      a.src = s.path;
+      a.onerror = () => {
+        const wav = this.wavOf(s.path);
+        if (wav && a.src.indexOf('.wav') < 0) { this.real.set(s.path, wav); a.src = wav; return; }   // mp3 없으면 wav 찾기
+        this.real.delete(s.path); this.missing.add(s.path); tick();
+      };
+      a.src = this.url(s.path);
     });
   },
 };
